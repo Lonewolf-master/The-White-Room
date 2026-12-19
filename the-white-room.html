@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en" data-p="academy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d13">
+<title>The White Room: Chess, studied differently</title>
+<meta name="description" content="The White Room is an offline-first chess academy: archive of openings, your own strategies, bots, AI models, match records and a strategy ranking. Download for desktop, mobile or install as a web app.">
+<!--
+  NOTES
+  1. This is the marketing website only. The download buttons are static placeholders.
+  2. Background art: put PNG files in assets/background/ using the names in the BG list in the script.
+-->
+<style>
+:root{
+  --bg:#090d13;--bg2:#111820;--bg3:#1b252f;--ink:#eee8dc;--mut:#a39b91;--line:rgba(201,166,111,.2);
+  --gold:#c6a46b;--gold2:#e0c28c;--red:#a43e47;--red2:#742632;--ok:#86b18d;
+  --sqL:#ece2d2;--sqD:#7e8981;--pf:#f8f3e5;--ps:#53645a;--pd:#879487;
+  --serif:Georgia,"Times New Roman",serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-p="white"]{--bg:#08090b;--bg2:#111316;--bg3:#1c2024;--ink:#f4f4f0;--mut:#a5a8aa;--line:rgba(236,239,239,.16);--gold:#d9d9d3;--gold2:#f1f1eb;--red:#a62e37;--red2:#6e1d24;--sqL:#e9e9e4;--sqD:#6e7477}
+[data-p="rose"]{--bg:#171319;--bg2:#211a23;--bg3:#312632;--ink:#f5eae6;--mut:#c1aeb4;--line:rgba(225,177,190,.22);--gold:#dfb5bd;--gold2:#f2d3d6;--red:#a34a59;--red2:#763a4d;--sqL:#f1e6e4;--sqD:#9a7f8a}
+[data-p="lime"]{--bg:#111d25;--bg2:#172630;--bg3:#20323d;--ink:#edf1e9;--mut:#81919a;--line:rgba(237,242,232,.12);--gold:#d7f27a;--gold2:#e5ff91;--red:#748a79;--red2:#53665a;--sqL:#e8e0ce;--sqD:#819486}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{position:relative}
+#bgart{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:0}
+#bgart .bgi{position:absolute;opacity:.2}
+#bgart .bgi img{display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent);mask-image:radial-gradient(closest-side,#000 60%,transparent)}
+#bgart .bgi .p{position:absolute;left:-16%;bottom:-3%;width:50%}
+#bgart .bgi .p svg{display:block;width:100%;height:auto;overflow:visible}
+#bgart .bgi.noimg .p{position:static;width:72%;margin:0 auto}
+@media(max-width:700px){#bgart .bgi{opacity:.14}}
+main,header,footer,section{position:relative;z-index:1}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{width:min(1720px,calc(100% - clamp(24px,4vw,72px)));margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mut)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.025em;margin:0;line-height:1.05}
+h2{font-size:clamp(30px,4.2vw,54px)}
+.lead{color:var(--mut);font-size:clamp(15px,1.4vw,18px);max-width:640px}
+section{padding:clamp(64px,9vw,120px) 0}
+.sec-head{display:grid;gap:14px;margin-bottom:44px}
+
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-weight:700;font-size:14px;letter-spacing:.02em;transition:transform .15s,border-color .2s,background .2s,box-shadow .2s;position:relative;overflow:hidden}
+.btn:hover{border-color:var(--gold);background:rgba(255,255,255,.07)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:19px;height:19px;flex:none;color:var(--gold)}
+.btn-primary{background:var(--red);border-color:var(--red);color:#fff6e8}
+.btn-primary svg{color:#fff6e8}
+.btn-primary:hover{background:color-mix(in srgb,var(--red) 85%,#fff)}
+.btn-sm{min-height:38px;padding:8px 14px;font-size:12px}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);transition:background .3s}
+nav::after{content:"";position:absolute;left:0;top:0;height:2px;width:var(--prog,0%);background:var(--gold)}
+.nav-in{display:flex;align-items:center;gap:20px;height:72px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.18em;font-size:16px}
+.logo-mark{width:34px;height:34px;border:1px solid var(--gold);border-radius:4px;display:grid;place-items:center;color:var(--gold)}
+.logo small{display:block;font-size:10px;letter-spacing:.2em;color:var(--mut);font-weight:600;margin-top:2px}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{padding:10px 14px;font-size:16px;letter-spacing:.02em;color:var(--ink);opacity:.85;border-radius:5px;transition:.2s;font-weight:600}
+.nav-links a:hover{opacity:1;background:rgba(255,255,255,.07)}
+.pal{display:flex;gap:7px;align-items:center}
+.pal button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;outline-offset:2px;transition:transform .2s}
+.pal button:hover{transform:scale(1.2)}
+.pal button[aria-pressed="true"]{border-color:#fff}
+@media(max-width:600px){.logo{font-size:12px;letter-spacing:.12em}.logo small{display:none}.nav-in{gap:10px}}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;width:42px;height:42px}
+@media(max-width:900px){
+  .nav-links{position:fixed;top:72px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:14px 20px 20px;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .3s;margin:0}
+  .nav-links.open{transform:none}.menu-btn{display:block}.nav-in .pal{margin-left:auto}.menu-btn{margin-left:0}
+}
+
+/* Hero */
+.hero{min-height:100svh;display:flex;align-items:center;padding:110px 0 70px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(44px,7vw,98px);margin:18px 0 22px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+.hero h1 .w>span{display:inline-block;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.09s + .15s)}
+.hero h1 em{font-style:italic;color:var(--gold)}
+@keyframes up{to{transform:none}}
+.kick{display:flex;gap:10px;align-items:center}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 22px}
+.plat{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:11px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+.plat span::before{content:"◆";color:var(--red);margin-right:7px;font-size:8px;vertical-align:middle}
+.stage{perspective:2400px;height:clamp(460px,62vw,860px);display:grid;place-items:center;position:relative;--sq:clamp(30px,5.4vw,84px);touch-action:pan-y}
+.tilt{width:calc(var(--sq)*8);height:calc(var(--sq)*8);position:relative;transform-style:preserve-3d;will-change:transform;transform:rotateX(var(--bx,52deg)) rotateZ(var(--bz,-30deg))}
+.tilt>*{position:absolute;inset:0}
+.slab{background:#150f12;transform-style:preserve-3d;inset:calc(var(--sq)*-.24)!important;border-radius:3px}
+.slab:first-child{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)}
+.floor{inset:calc(var(--sq)*-.6)!important;transform:translateZ(calc(var(--sq)*-.9));background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(10px)}
+.bd{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);box-shadow:0 0 0 calc(var(--sq)*.24) #2d1d22,0 0 0 calc(var(--sq)*.24 + 1px) color-mix(in srgb,var(--gold) 60%,transparent)}
+.bd i{display:block}
+.bd i.l{background:var(--sqL)}.bd i.d{background:var(--sqD)}
+.bd i.hl{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--gold) 45%,transparent)}
+.pcs{transform-style:preserve-3d;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;transform-style:preserve-3d}
+.pc::before{content:"";position:absolute;left:14%;right:14%;top:30%;bottom:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+.ps{position:absolute;left:calc(50% - var(--sq)*.62);width:calc(var(--sq)*1.24);height:calc(var(--sq)*1.116);bottom:calc(50% - var(--sq)*.25);transform-origin:50% 100%;transform:rotateZ(calc(var(--bz,-30deg)*-1)) rotateX(calc(var(--bx,52deg)*-1))}
+.ps .pv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.pv.w{--pf:#f8f3e5;--ps:#6d6050;--pd:#a39a84}
+.pv.b{--pf:#27312d;--ps:#d8c9a6;--pd:#8f9a8b}
+.pv .body{fill:var(--pf);stroke:var(--ps);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.pv .detail{fill:none;stroke:var(--pd);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv.classic .gl{fill:var(--pf);stroke:var(--ps);stroke-width:2.2;paint-order:stroke;stroke-linejoin:round;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Apple Symbols",serif}
+.pv.classic.w{--pf:#fbf7ec;--ps:#2b2620}
+.pv.classic.b{--pf:#1f1f22;--ps:#e9e0cc}
+.pv .accent{fill:var(--gold);stroke:var(--ps);stroke-width:1.4}
+.scroll-cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:22px;height:36px;border:1px solid var(--line);border-radius:12px}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;background:var(--gold);border-radius:3px;animation:sc 1.8s infinite}
+@keyframes sc{60%{transform:translateY(12px);opacity:0}}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.stage{order:-1;height:clamp(330px,88vw,560px);--sq:clamp(26px,8.2vw,66px)}.hero{padding-top:90px}.scroll-cue{display:none}}
+
+
+/* Marquee */
+.marq{position:relative;z-index:1;overflow:hidden;border-block:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 70%,transparent);padding:16px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq-t{display:flex;gap:44px;width:max-content;animation:mq 50s linear infinite;font:italic 600 22px var(--serif);color:var(--mut)}
+.marq:hover .marq-t{animation-play-state:paused}
+.marq-t span::after{content:"\265E";color:var(--red);font-style:normal;margin-left:44px;font-size:16px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.stat{background:var(--bg2);padding:30px 22px}
+.stat b{display:block;font:600 clamp(34px,4.5vw,58px)/1 var(--serif);color:var(--gold2)}
+.stat span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+
+/* Cards */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:980px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}}
+.card{position:relative;padding:26px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--bg2) 90%,transparent);transition:border-color .2s;overflow:hidden}
+.card:hover{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.card .ic{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--gold);margin-bottom:18px;background:color-mix(in srgb,var(--red) 14%,transparent);transform:translateZ(30px)}
+.card .ic svg{width:22px;height:22px}
+.card h3{font-size:22px;margin-bottom:9px;transform:translateZ(18px)}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.tag{position:absolute;top:18px;right:18px;font-size:9px;letter-spacing:.16em;font-weight:800;padding:4px 8px;border-radius:3px;border:1px solid var(--line);color:var(--mut)}
+.tag.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
+@media(max-width:800px){.flist{grid-template-columns:1fr}}
+.fi{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:22px 0;border-top:1px solid var(--line)}
+.fi h3{font-size:21px;margin-bottom:6px}.fi p{margin:0;color:var(--mut);font-size:14px;max-width:560px}
+.fi .tag{position:static;align-self:start}
+.tag.soon{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+
+/* Playground */
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+@media(max-width:980px){.play{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.ctrl select{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13px;min-height:38px}
+.bwrap{perspective:1200px}
+.demo{--bs:min(100%,640px);width:var(--bs);aspect-ratio:1;margin:0 auto;border:8px solid #35252a;border-radius:3px;box-shadow:0 22px 60px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 60%}
+.demo.t3d{transform:rotateX(34deg) scale(.92);box-shadow:0 60px 60px -20px rgba(0,0,0,.6),0 0 0 1px var(--gold)}
+.sqr{border:0;padding:0;position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+.sqr.l{background:var(--sqL)}.sqr.d{background:var(--sqD)}
+.sqr.last::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--gold) 55%,transparent);mix-blend-mode:multiply}
+.sqr.sel{box-shadow:inset 0 0 0 4px var(--red)}
+.sqr.mv::before{content:"";width:24%;height:24%;border-radius:50%;background:rgba(110,36,44,.38);position:absolute;z-index:3}
+.sqr.mv.cap::before{width:84%;height:84%;background:none;border:5px solid rgba(121,35,43,.55)}
+.sqr.chk{background:#c76665}
+.sqr .pv{width:88%;height:88%;position:relative;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25));transition:transform .12s}
+.sqr:hover .pv{transform:translateY(-2px)}
+.sqr .co{position:absolute;font:700 9px var(--mono);opacity:.7;z-index:1;pointer-events:none}
+.sqr.l .co{color:#7b8b7e}.sqr.d .co{color:#f3ead9}.co.r{top:3px;left:4px}.co.f{bottom:2px;right:4px}
+.panel{border:1px solid var(--line);border-radius:6px;background:var(--bg2);margin-bottom:12px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.ph em{font-style:normal;font-size:12px;font-weight:400;color:var(--mut)}
+.pb{padding:12px 14px}
+.evbar{height:8px;border-radius:5px;background:#8b3a45;overflow:hidden;margin:9px 0 6px}.evbar i{display:block;height:100%;background:#d8c8ad;width:50%;transition:width .5s}
+.evrow{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.evrow b{font:600 22px var(--serif);color:var(--ink)}
+.st{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);display:grid;gap:5px}.st:last-child{border:0}
+.st .r{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.st .r span{font-size:9px;letter-spacing:.1em;color:var(--ok);text-transform:uppercase}
+.st .m{font:11px var(--mono);color:var(--mut)}
+.prog{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.moves{max-height:170px;overflow:auto;display:grid;gap:4px;font:12px var(--mono)}
+.mvr{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px}.mvr span{color:var(--mut)}
+.mvr b{font-weight:500;display:flex;gap:6px;align-items:baseline}.mvr b i{font:700 8px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.q-Strong i{color:#86d29a}.q-Good i{color:#a9c98a}.q-Inaccuracy i{color:#e0c47d}.q-Mistake i{color:#e0875f}.q-Blunder i{color:#e0626e}
+.empty{color:var(--mut);font-size:12px;padding:6px 0}
+.msg{min-height:22px;font-size:13px;color:var(--gold2);margin:12px 0 0;text-align:center}
+
+/* Archive */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:700;color:var(--mut);transition:.2s}
+.chips button:hover{color:var(--ink);border-color:var(--gold)}
+.chips button[aria-pressed="true"]{background:color-mix(in srgb,var(--red) 40%,transparent);border-color:var(--gold);color:#fff}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px}
+.pager .dots{display:flex;gap:8px}
+.pager .dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--gold);background:transparent}
+.pager .dots button[aria-current="true"]{background:var(--gold)}
+.pager .btn[disabled]{opacity:.35;pointer-events:none}
+.pager .cnt{font-size:13px;color:var(--mut);min-width:54px;text-align:center}
+@media(max-width:620px){.arch{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ac{padding:12px;gap:7px}.ac h3{font-size:15px}.ac .d,.ac .s{display:none}.ac .ln{font-size:10px;padding:6px 7px;word-break:break-word}.ac .btn{min-height:34px;padding:6px 8px;font-size:11px}.ac .cat{font-size:8px;letter-spacing:.1em}}
+.ac{display:grid;gap:10px;padding:18px}
+.ac .cat{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.ac h3{font-size:20px}.ac .ln{font:11px/1.6 var(--mono);background:rgba(0,0,0,.28);padding:9px 10px;border-radius:5px;color:#d7cfbf;transform:translateZ(8px)}
+.ac .src{font-size:11px;color:var(--mut);font-style:italic}
+.ac .row{display:flex;justify-content:space-between;align-items:center}
+
+/* Advisers */
+.adv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.av{padding:0;overflow:hidden;text-align:left}
+.av .im{aspect-ratio:3/4;position:relative;background:linear-gradient(145deg,#3b222a,#111720);display:grid;place-items:center;font:600 38px var(--serif);color:var(--gold)}
+.av .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;transition:transform .5s}
+.av:hover .im img{transform:scale(1.06)}
+.av .im::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(5,8,13,.92))}
+.av .tx{padding:11px 13px 14px;display:grid;gap:3px}.av .tx b{font-size:13px}.av .tx span{font-size:10px;color:var(--gold);letter-spacing:.06em}
+
+/* Ranking */
+.lb{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lbr{display:grid;grid-template-columns:44px minmax(0,1.3fr) 110px minmax(0,1.4fr) 70px;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 80%,transparent);transition:background .2s,transform .4s,opacity .4s}
+.lbr:hover{background:color-mix(in srgb,var(--red) 14%,var(--bg2))}
+.lbr.head{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800;background:var(--bg3)}
+.lbr .n{font:600 22px var(--serif);color:var(--gold2)}.lbr .nm b{display:block;font-size:14px}.lbr .nm small{color:var(--mut);font-size:11px}
+.lbr .ty{font-size:9px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;padding:4px 8px;border-radius:3px;border:1px solid var(--line);justify-self:start}
+.ty.ai{color:#9fc3ff;border-color:rgba(159,195,255,.4)}.ty.hu{color:#86d29a;border-color:rgba(134,210,154,.4)}.ty.al{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.lbr .rb{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.lbr .rb i{display:block;height:100%;width:0;background:var(--gold);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.lbr .sc{font:600 16px var(--mono);text-align:right}
+.lbr.hide{display:none}
+@media(max-width:700px){.lbr{grid-template-columns:30px 1fr 56px;gap:10px;padding:12px}.lbr .ty,.lbr .rb,.lbr.head span:nth-child(3),.lbr.head span:nth-child(4){display:none}}
+.note{font-size:12px;color:var(--mut);margin-top:12px;font-style:italic}
+
+/* Audience */
+.aud{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1000px){.aud{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.aud{grid-template-columns:1fr}}
+.aud .card{padding:22px}.aud .card h3{font-size:18px}.aud .num{font:italic 600 44px var(--serif);color:color-mix(in srgb,var(--gold) 50%,transparent);margin-bottom:8px;transform:translateZ(24px)}
+
+/* Roadmap */
+.road{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.road{grid-template-columns:1fr}}
+.road ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.road li{display:flex;gap:11px;font-size:14px;color:#d6d0c4}.road li::before{content:"✓";color:var(--ok);font-weight:900}
+.road .nx li::before{content:"◇";color:var(--gold)}
+
+/* Downloads */
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:900px){.dl{grid-template-columns:1fr}}
+.dl .card{display:flex;flex-direction:column;gap:14px;padding:30px}
+.dl h3{font-size:28px}.dl .tech{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.dl .btns{display:grid;gap:9px;margin-top:auto}
+.dl .btn{justify-content:flex-start}.dl .btn small{margin-left:auto;font-size:10px;color:var(--mut);font-weight:600;letter-spacing:.08em}
+.cta-band{margin-top:70px;padding:clamp(34px,6vw,70px);border:1px solid var(--line);border-radius:10px;text-align:center;background:var(--bg2);display:grid;gap:18px;justify-items:center}
+footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--mut);font-size:12px}
+.foot{display:flex;flex-wrap:wrap;gap:16px 30px;justify-content:space-between;align-items:center}
+.foot a:hover{color:var(--gold)}.foot nav{all:unset;display:flex;gap:20px;flex-wrap:wrap}
+
+/* Reveal + toast + modal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--ink);color:#1a1d20;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;z-index:99;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100% - 30px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.hero h1 .w>span{transform:none}}
+</style>
+</head>
+<body>
+<div id="bgart" aria-hidden="true"></div>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M5 19h14M7 19V8l5-4 5 4v11M7 11h10M12 4v15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>THE WHITE ROOM<small>POWERED BY STRATAGEM</small></span></a>
+    <div class="nav-links" id="links">
+      <a href="#play">Play</a><a href="#archive">Archive</a><a href="#features">Features</a><a href="#advisers">Advisers</a><a href="#ranking">Ranking</a><a href="#roadmap">Roadmap</a><a href="#download">Download</a>
+    </div>
+    <div class="pal" role="group" aria-label="Colour theme">
+      <button data-p="academy" style="background:linear-gradient(135deg,#a43e47 50%,#c6a46b 50%)" title="Elite Academy" aria-pressed="true"></button>
+      <button data-p="white" style="background:linear-gradient(135deg,#222 50%,#e0e0da 50%)" title="White Room · monochrome" aria-pressed="false"></button>
+      <button data-p="rose" style="background:linear-gradient(135deg,#a34a59 50%,#f2d3d6 50%)" title="Ivory &amp; rose" aria-pressed="false"></button>
+      <button data-p="lime" style="background:linear-gradient(135deg,#111d25 50%,#d7f27a 50%)" title="Original lime" aria-pressed="false"></button>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kick eyebrow">Offline-first chess</div>
+      <h1 aria-label="Chess, studied differently."><span class="w" style="--i:0"><span>Chess,</span></span> <span class="w" style="--i:1"><span>studied</span></span> <span class="w" style="--i:2"><span><em>differently.</em></span></span></h1>
+      <p class="lead">Build your own openings, test them against bots and AI models, and see where a plan holds or breaks. Everything runs offline, on your device.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#download-windows" data-dl="desktop"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Download for desktop</a>
+        <a class="btn btn-primary" href="#download-android" data-dl="mobile"><svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="19" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Download for mobile</a>
+      </div>
+      <div class="plat"><span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>iOS</span><span>Browser</span></div>
+    </div>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="tilt" id="tilt"></div>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</header>
+
+<div class="marq" aria-hidden="true"><div class="marq-t" id="marq"></div></div>
+
+
+<main>
+<section id="intro" style="padding-block:70px">
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="stat"><b data-count="50" data-suf="+">0</b><span>Archived openings &amp; traps</span></div>
+      <div class="stat"><b data-count="3">0</b><span>Bot difficulty levels</span></div>
+      <div class="stat"><b data-count="100" data-suf="%">0</b><span>Playable offline</span></div>
+      <div class="stat"><b data-count="9">0</b><span>Piece sets &amp; themes</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Try it now · no install</div><h2>Play a few moves.<br>Watch the archive react.</h2><p class="lead">This is the real engine from the app, running in your browser. Play White. As you move, the opening radar shows which archived strategies are still available and the move-quality column rates every ply.</p></div>
+    <div class="ctrl rv">
+      <button class="btn btn-sm btn-primary" id="dNew">New game</button>
+      <button class="btn btn-sm" id="dUndo">Undo</button>
+      <button class="btn btn-sm" id="dFlip">Flip</button>
+      <button class="btn btn-sm" id="d3d" aria-pressed="false">3D view</button>
+      <button class="btn btn-sm" id="dSound" aria-pressed="true">Sound: on</button>
+      <select id="dSet" aria-label="Piece design"><option value="academy">Academy pieces</option><option value="classic">Classic pieces</option></select>
+      <select id="dLevel" aria-label="Bot difficulty"><option value="easy">Easy bot</option><option value="medium" selected>Medium bot</option><option value="hard">Hard bot</option></select>
+    </div>
+    <div class="play">
+      <div class="rv">
+        <div class="bwrap"><div class="demo" id="demo" role="group" aria-label="Playable chess board"></div></div>
+        <div class="msg" id="dMsg" aria-live="polite">Your move, White.</div>
+      </div>
+      <div class="rv" style="--d:.12s">
+        <div class="panel"><div class="ph">Evaluation</div><div class="pb"><div class="evrow"><b id="evN">+0.0</b><span id="evT">Balanced position</span></div><div class="evbar"><i id="evB"></i></div><div class="evrow"><span>White</span><span>Black</span></div></div></div>
+        <div class="panel"><div class="ph">Openings still available</div><div class="pb" id="radar"></div></div>
+        <div class="panel"><div class="ph">Moves <em id="plyN">0</em></div><div class="pb"><div class="moves" id="mlist"><div class="empty">Moves appear here with a quality rating.</div></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="archive" style="background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg2) 60%,transparent),transparent)">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Opening intelligence archive</div><h2>Every classic line,<br>one click from the board.</h2><p class="lead">Solar Gambit, Sicilian, King’s Gambit, traps and more. Load any line onto the demo board, take over where it ends, and save your own variations next to them.</p></div>
+    <div class="chips rv" id="archChips" role="group" aria-label="Filter archive"></div>
+    <div class="arch" id="archGrid"></div>
+    <div class="pager" id="archPager"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">What’s inside</div><h2>Made for studying<br>your own chess.</h2></div>
+    <div class="flist" id="featGrid"></div>
+  </div>
+</section>
+
+<section id="advisers" style="background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg2) 60%,transparent),transparent)">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Class advisers</div><h2>A companion for<br>every kind of student.</h2><p class="lead">Pick an adviser and they react to your game in their own voice: warnings about loose pieces, reactions to captures, nudges when you start to tilt. They advise and comment. They never touch the board.</p></div>
+    <div class="adv" id="advGrid"></div>
+    <p class="note rv">Portrait slots load from <code>assets/characters/</code> on your host. Drop your own image files there; initials show until then.</p>
+  </div>
+</section>
+
+<section id="ranking">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">The benchmark</div><h2>Humans, algorithms and AI models,<br>on one ladder.</h2><p class="lead">Submit a custom strategy. It plays rated matches against everyone else’s, and the ladder shows whose ideas actually hold up, including flagship AI models trying to exploit them.</p></div>
+    <div class="chips rv" id="lbChips"></div>
+    <div class="lb rv" id="lb"></div>
+    <p class="note rv">Preview layout with sample data. The live ranking service is on the roadmap below.</p>
+  </div>
+</section>
+
+<section id="audience" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Who it’s for</div><h2>One room, five kinds of players.</h2></div>
+    <div class="aud" id="audGrid"></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Roadmap</div><h2>What’s built.<br>What’s next.</h2></div>
+    <div class="road">
+      <div class="card rv"><span class="tag live">BUILT</span><h3>The offline MVP</h3><ul>
+        <li>Full chess rules with legal-move checking, castling, en passant, promotion</li>
+        <li>Offline bots at three difficulty levels</li>
+        <li>Opening archive with live “still available” radar</li>
+        <li>Create, save, export and import your own strategies</li>
+        <li>Per-move quality ratings and position assessment</li>
+        <li>Match records you can save, replay, export and load</li>
+        <li>Same-network play across computers and phone browsers</li>
+        <li>Private invite links for internet matches</li>
+        <li>Class advisers, piece sets, themes, match clocks</li>
+      </ul></div>
+      <div class="card rv nx" style="--d:.1s"><span class="tag soon">NEXT</span><h3>The model &amp; ranking era</h3><ul class="nx">
+        <li>Connect local and flagship AI models to play you</li>
+        <li>Set two models against each other and watch who wins</li>
+        <li>Models that probe your strategies for loopholes and propose their own</li>
+        <li>Turn any saved strategy into a runnable algorithm</li>
+        <li>Online ranking: humans, algorithms and AI models together</li>
+        <li>Teacher tools: shared archives and classroom boards</li>
+        <li>Streamer overlay for live broadcasts</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">Get The White Room</div><h2>Take it with you.<br>It works without Wi-Fi.</h2><p class="lead">Install it as a desktop app, a mobile app, or straight from your browser. Your games, strategies and records stay on your device.</p></div>
+    <div class="dl">
+      <div class="card rv"><div class="tech">Desktop · Electron</div><h3>Windows, macOS &amp; Linux</h3><p>A native window, local saves and the optional helper for same-network play, all in one installer.</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="#download-windows" data-dl="windows"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Windows <small>.exe</small></a>
+          <a class="btn" href="#download-macos" data-dl="macos"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>macOS <small>.dmg</small></a>
+          <a class="btn" href="#download-linux" data-dl="linux"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Linux <small>.AppImage</small></a>
+        </div></div>
+      <div class="card rv" style="--d:.1s"><div class="tech">Mobile · Capacitor</div><h3>Android &amp; iOS</h3><p>The same board, advisers and archive on your phone, with touch controls built for small screens.</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="#download-android" data-dl="android"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Android <small>.apk / Play</small></a>
+          <a class="btn" href="#download-ios" data-dl="ios"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>iOS <small>App Store</small></a>
+        </div></div>
+      <div class="card rv" style="--d:.2s"><div class="tech">Progressive web app</div><h3>Install from the browser</h3><p>No store, no installer. Add it to your home screen or desktop and it opens like an app, offline included.</p>
+        <div class="btns"><button type="button" class="btn btn-primary" data-static>\1</button><a class="btn" href="#play">Or just play in the browser</a></div></div>
+    </div>
+    <div class="cta-band rv"><h2>Ready when you are.</h2><a class="btn btn-primary" href="#play">Play a game now</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot"><span>© <span id="yr"></span> The White Room · Powered by STRATAGEM</span><nav><a href="#play">Play</a><a href="#archive">Archive</a><a href="#download">Download</a><a href="#privacy" data-soon>Privacy</a><a href="#contact" data-soon>Contact</a></nav><span>Offline-first · your data stays on your device</span></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 3200); }
+
+/* ═══════════ Chess engine (adapted from the app) ═══════════ */
+const FILES = "abcdefgh";
+const initS = () => { const b = Array.from({ length: 8 }, () => Array(8).fill(null)), back = "RNBQKBNR"; for (let c = 0; c < 8; c++) { b[0][c] = "b" + back[c]; b[1][c] = "bP"; b[6][c] = "wP"; b[7][c] = "w" + back[c]; } return { board: b, turn: "w", castle: { wK: 1, wQ: 1, bK: 1, bQ: 1 }, ep: null, half: 0, hist: [], last: null }; };
+const cloneS = s => ({ board: s.board.map(r => r.slice()), turn: s.turn, castle: { ...s.castle }, ep: s.ep && { ...s.ep }, half: s.half, hist: s.hist.slice(), last: s.last });
+const inb = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8, foe = c => c === "w" ? "b" : "w";
+const sqName = ([r, c]) => FILES[c] + (8 - r);
+function findK(b, col) { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === col + "K") return [r, c]; return null; }
+function attacked(b, r, c, by) {
+  const pr = r + (by === "w" ? 1 : -1);
+  for (const dc of [-1, 1]) if (inb(pr, c + dc) && b[pr][c + dc] === by + "P") return true;
+  for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) if (inb(r + dr, c + dc) && b[r + dr][c + dc] === by + "N") return true;
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && inb(r + dr, c + dc) && b[r + dr][c + dc] === by + "K") return true;
+  for (const [dr, dc, al] of [[-1,0,"RQ"],[1,0,"RQ"],[0,-1,"RQ"],[0,1,"RQ"],[-1,-1,"BQ"],[-1,1,"BQ"],[1,-1,"BQ"],[1,1,"BQ"]]) {
+    let rr = r + dr, cc = c + dc;
+    while (inb(rr, cc)) { const p = b[rr][cc]; if (p) { if (p[0] === by && al.includes(p[1])) return true; break; } rr += dr; cc += dc; }
+  }
+  return false;
+}
+const inChk = (s, col) => { const k = findK(s.board, col); return !!k && attacked(s.board, k[0], k[1], foe(col)); };
+function pseudo(s, color) {
+  const b = s.board, out = [];
+  const add = (fr, fc, tr, tc, promotion = null, ep = false, castle = null) => { if (b[tr][tc]?.[1] === "K") return; out.push({ from: [fr, fc], to: [tr, tc], promotion, ep, castle }); };
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = b[r][c]; if (!p || p[0] !== color) continue; const t = p[1];
+    if (t === "P") {
+      const dir = color === "w" ? -1 : 1, start = color === "w" ? 6 : 1, promo = color === "w" ? 0 : 7, nr = r + dir;
+      if (inb(nr, c) && !b[nr][c]) { if (nr === promo) add(r, c, nr, c, "Q"); else { add(r, c, nr, c); if (r === start && !b[r + 2 * dir][c]) add(r, c, r + 2 * dir, c); } }
+      for (const dc of [-1, 1]) { const nc = c + dc; if (!inb(nr, nc)) continue; if (b[nr][nc] && b[nr][nc][0] !== color) add(r, c, nr, nc, nr === promo ? "Q" : null); else if (s.ep && s.ep.r === nr && s.ep.c === nc) add(r, c, nr, nc, null, true); }
+    } else if (t === "N") {
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) { const rr = r + dr, cc = c + dc; if (inb(rr, cc) && (!b[rr][cc] || b[rr][cc][0] !== color)) add(r, c, rr, cc); }
+    } else {
+      const dirs = t === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]] : t === "R" ? [[-1,0],[1,0],[0,-1],[0,1]] : [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of dirs) { let rr = r + dr, cc = c + dc; while (inb(rr, cc)) { if (!b[rr][cc]) add(r, c, rr, cc); else { if (b[rr][cc][0] !== color) add(r, c, rr, cc); break; } if (t === "K") break; rr += dr; cc += dc; } }
+      if (t === "K" && !inChk(s, color)) {
+        const row = color === "w" ? 7 : 0, opp = foe(color);
+        if (s.castle[color + "K"] && !b[row][5] && !b[row][6] && b[row][7] === color + "R" && !attacked(b, row, 5, opp) && !attacked(b, row, 6, opp)) add(row, 4, row, 6, null, false, "K");
+        if (s.castle[color + "Q"] && !b[row][1] && !b[row][2] && !b[row][3] && b[row][0] === color + "R" && !attacked(b, row, 3, opp) && !attacked(b, row, 2, opp)) add(row, 4, row, 2, null, false, "Q");
+      }
+    }
+  }
+  return out;
+}
+function applyM(s, m) {
+  const b = s.board, [fr, fc] = m.from, [tr, tc] = m.to, piece = b[fr][fc], color = piece[0], type = piece[1];
+  let cap = b[tr][tc];
+  if (m.ep) { cap = b[tr + (color === "w" ? 1 : -1)][tc]; b[tr + (color === "w" ? 1 : -1)][tc] = null; }
+  b[fr][fc] = null; b[tr][tc] = m.promotion ? color + m.promotion : piece;
+  if (m.castle) { const row = color === "w" ? 7 : 0; if (m.castle === "K") { b[row][5] = b[row][7]; b[row][7] = null; } else { b[row][3] = b[row][0]; b[row][0] = null; } }
+  if (type === "K") { s.castle[color + "K"] = 0; s.castle[color + "Q"] = 0; }
+  if (type === "R") { if (fr === 7 && fc === 0) s.castle.wQ = 0; if (fr === 7 && fc === 7) s.castle.wK = 0; if (fr === 0 && fc === 0) s.castle.bQ = 0; if (fr === 0 && fc === 7) s.castle.bK = 0; }
+  if (cap && cap[1] === "R") { if (tr === 7 && tc === 0) s.castle.wQ = 0; if (tr === 7 && tc === 7) s.castle.wK = 0; if (tr === 0 && tc === 0) s.castle.bQ = 0; if (tr === 0 && tc === 7) s.castle.bK = 0; }
+  s.ep = null; if (type === "P" && Math.abs(tr - fr) === 2) s.ep = { r: (tr + fr) / 2, c: fc };
+  s.half = type === "P" || cap ? 0 : s.half + 1; s.turn = foe(color); s.last = { from: m.from, to: m.to };
+  return cap;
+}
+const legal = (s, col = s.turn) => pseudo(s, col).filter(m => { const x = cloneS(s); applyM(x, m); return !inChk(x, col); });
+const uciOf = m => sqName(m.from) + sqName(m.to) + (m.promotion ? m.promotion.toLowerCase() : "");
+const findU = (s, u) => legal(s).find(m => uciOf(m) === u);
+function play(s, m) { const u = uciOf(m); applyM(s, m); s.hist.push(u); return u; }
+function over(s) { if (!legal(s).length) return inChk(s, s.turn) ? "mate" : "stale"; return s.half >= 100 ? "draw" : null; }
+const VAL = { P: 1, N: 3.15, B: 3.3, R: 5, Q: 9, K: 0 };
+function evalS(s) {
+  let sc = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = s.board[r][c]; if (!p) continue;
+    let v = VAL[p[1]] + (p[1] === "P" ? (p[0] === "w" ? 6 - r : r - 1) * .025 : 0);
+    if (p[1] === "N" || p[1] === "B") v += (3.5 - (Math.abs(3.5 - r) + Math.abs(3.5 - c))) * .035;
+    sc += p[0] === "w" ? v : -v;
+  }
+  if (inChk(s, "b")) sc += .12; if (inChk(s, "w")) sc -= .12;
+  return sc;
+}
+function ordered(s) { return legal(s).sort((a, b) => { const k = m => (s.board[m.to[0]][m.to[1]] ? VAL[s.board[m.to[0]][m.to[1]][1]] : 0) + (m.promotion ? 8 : 0); return k(b) - k(a); }); }
+function mm(s, d, al, be) {
+  const o = over(s); if (o) return o === "mate" ? (s.turn === "w" ? -1e4 - d : 1e4 + d) : 0;
+  if (!d) return evalS(s);
+  const ms = ordered(s);
+  if (s.turn === "w") { let best = -Infinity; for (const m of ms) { const x = cloneS(s); applyM(x, m); best = Math.max(best, mm(x, d - 1, al, be)); al = Math.max(al, best); if (be <= al) break; } return best; }
+  let best = Infinity; for (const m of ms) { const x = cloneS(s); applyM(x, m); best = Math.min(best, mm(x, d - 1, al, be)); be = Math.min(be, best); if (be <= al) break; } return best;
+}
+function botMove(s, level) {
+  const ms = ordered(s); if (!ms.length) return null;
+  if (level === "easy") return ms[Math.floor(Math.random() * Math.min(ms.length, Math.max(3, ms.length * .6 | 0)))];
+  const d = level === "hard" ? 3 : 2; let best = s.turn === "w" ? -Infinity : Infinity, ch = ms[0];
+  for (const m of ms) { const x = cloneS(s); applyM(x, m); const v = mm(x, d - 1, -Infinity, Infinity); if (s.turn === "w" ? v > best : v < best) { best = v; ch = m; } }
+  return ch;
+}
+
+/* ═══════════ Archive data (from the app) ═══════════ */
+const ARCH = [
+  { id: "italian", name: "Italian Game", cat: "Classical", moves: "1.e4 e5 2.Nf3 Nc6 3.Bc4", uci: "e2e4 e7e5 g1f3 b8c6 f1c4", src: "Modern Chess Openings, Nick de Firmian", d: "Rapid development and pressure on f7." },
+  { id: "solar", name: "Solar Gambit", cat: "Gambit", moves: "1.d4 e5 2.dxe5 Nc6 3.Nf3", uci: "d2d4 e7e5 d4e5 b8c6 g1f3", src: "Englund Gambit family · branch marker", d: "A sharp branch of the Englund Gambit family, tracked in the archive and expandable with your own line." },
+  { id: "sicilian", name: "Sicilian Defence", cat: "Counterplay", moves: "1.e4 c5 2.Nf3 d6 3.d4 cxd4", uci: "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4", src: "Modern Chess Openings, Nick de Firmian", d: "An asymmetrical reply to 1.e4, contesting the centre from the flank." },
+  { id: "queens", name: "Queen’s Gambit", cat: "Gambit", moves: "1.d4 d5 2.c4", uci: "d2d4 d7d5 c2c4", src: "Modern Chess Openings, Nick de Firmian", d: "Offer the c-pawn to challenge the centre." },
+  { id: "kings", name: "King’s Gambit", cat: "Gambit", moves: "1.e4 e5 2.f4 exf4", uci: "e2e4 e7e5 f2f4 e5f4", src: "Modern Chess Openings, Nick de Firmian", d: "A sharp romantic opening that offers the f-pawn for rapid attack." },
+  { id: "evans", name: "Evans Gambit", cat: "Gambit", moves: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4", uci: "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4", src: "Named after Captain William Davies Evans (1827)", d: "A pawn sacrificed for a huge centre. An attacking classic." },
+  { id: "ruy", name: "Ruy López", cat: "Classical", moves: "1.e4 e5 2.Nf3 Nc6 3.Bb5", uci: "e2e4 e7e5 g1f3 b8c6 f1b5", src: "Ruy López de Segura (1561)", d: "Long-term pressure on the e5 pawn and the centre." },
+  { id: "french", name: "French Defence", cat: "Defence", moves: "1.e4 e6 2.d4 d5", uci: "e2e4 e7e6 d2d4 d7d5", src: "Modern Chess Openings, Nick de Firmian", d: "A solid structure that challenges White’s centre." },
+  { id: "caro", name: "Caro-Kann Defence", cat: "Defence", moves: "1.e4 c6 2.d4 d5 3.Nc3 dxe4", uci: "e2e4 c7c6 d2d4 d7d5 b1c3 d5e4", src: "Modern Chess Openings, Nick de Firmian", d: "Reliable and sound, with the bishop kept outside the pawn chain." },
+  { id: "london", name: "London System", cat: "System", moves: "1.d4 d5 2.Bf4 Nf6 3.e3", uci: "d2d4 d7d5 c1f4 g8f6 e2e3", src: "Fundamental Chess Openings, van der Sterren", d: "A repeatable setup around d4, Bf4 and a compact centre." },
+  { id: "kid", name: "King’s Indian Defence", cat: "Hypermodern", moves: "1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6", uci: "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6", src: "My 60 Memorable Games, Bobby Fischer", d: "Allow White the centre, then strike with a kingside pawn storm." },
+  { id: "legal", name: "Légal’s Mate", cat: "Trap", moves: "1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6 5.Nxe5", uci: "e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5", src: "Traps and Zaps, Bruce Pandolfini", d: "A queen-sacrifice trap that ends in a knight mate." },
+  { id: "scholar", name: "Scholar’s Mate", cat: "Trap", moves: "1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6 4.Qxf7#", uci: "e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7", src: "Traps and Zaps, Bruce Pandolfini", d: "The four-move attack every beginner meets. Learn to use it and stop it." },
+  { id: "fool", name: "Fool’s Mate", cat: "Trap", moves: "1.f3 e5 2.g4 Qh4#", uci: "f2f3 e7e5 g2g4 d8h4", src: "Traps and Zaps, Bruce Pandolfini", d: "The fastest checkmate. It only works if White cooperates." }
+].map(a => ({ ...a, u: a.uci.split(" ") }));
+
+/* ═══════════ Pieces (Staunton art from the app) ═══════════ */
+const ART = {
+  P: '<circle class="body" cx="50" cy="27" r="12"/><path class="body" d="M42 40 Q50 45 58 40 L65 72 H35Z"/><path class="detail" d="M42 50h16M39 65h22"/>',
+  R: '<path class="body" d="M31 23h10v8h6v-8h6v8h6v-8h10v20l-5 5v24H36V48l-5-5Z"/><path class="detail" d="M39 51v15m11-15v15m11-15v15"/>',
+  N: '<path class="body" d="M30 73 Q37 63 34 52 Q31 39 42 27 L52 17 58 29 68 37 72 49 64 54 62 72Z"/><path class="detail" d="M49 31 57 38 65 42M48 43l-7 7m15-17 5-5"/><circle class="accent" cx="55" cy="35" r="2.6"/>',
+  B: '<path class="body" d="M50 13 Q65 28 61 41 Q59 49 67 58 L63 72H37L33 58Q41 49 39 41Q35 28 50 13Z"/><path class="detail" d="m44 28 12 18M50 16v5"/><circle class="accent" cx="50" cy="13" r="3"/>',
+  Q: '<path class="body" d="M31 34 39 48 50 29 61 48 69 34 64 68H36Z"/><path class="body" d="M36 68h28v6H36z"/><circle class="accent" cx="31" cy="31" r="4"/><circle class="accent" cx="50" cy="25" r="4"/><circle class="accent" cx="69" cy="31" r="4"/><path class="detail" d="M39 56h22"/>',
+  K: '<path class="body" d="M38 37h24l-3 10 8 25H33l8-25Z"/><path class="body" d="M46 13h8v10h9v7h-9v8h-8v-8h-9v-7h9Z"/><path class="detail" d="M43 51h14M40 64h20"/>'
+};
+const BASE = '<path class="body" d="M25 87 Q25 82 31 81 L35 75 H65 L69 81 Q75 82 75 87 Q75 91 50 92 Q25 91 25 87Z"/><path class="detail" d="M34 82h32"/>';
+let PSET = "academy";
+try { PSET = localStorage.getItem("wr.pieces") || "academy"; } catch (_) {}
+const GLYPH = { K: "\u265A", Q: "\u265B", R: "\u265C", B: "\u265D", N: "\u265E", P: "\u265F" };
+const pieceSVG = (code, vb = "0 0 100 100") => PSET === "classic"
+  ? `<svg class="pv classic ${code[0]}" viewBox="${vb}" role="img" aria-label="${code[0] === "w" ? "white" : "black"} ${code[1]}"><text class="gl" x="50" y="80" text-anchor="middle" font-size="92">${GLYPH[code[1]]}\uFE0E</text></svg>`
+  : `<svg class="pv ${code[0]}" viewBox="${vb}" role="img" aria-label="${code[0] === "w" ? "white" : "black"} ${code[1]}">${BASE}${ART[code[1]]}</svg>`;
+
+/* ═══════════ Theme ═══════════ */
+function setPal(p, save = true) {
+  document.documentElement.dataset.p = p;
+  $$(".pal button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (save) try { localStorage.setItem("wr.palette", p); } catch (_) {}
+}
+$$(".pal button").forEach(b => b.onclick = () => setPal(b.dataset.p));
+try { const p = localStorage.getItem("wr.palette"); if (p) setPal(p, false); } catch (_) {}
+
+/* ═══════════ Nav ═══════════ */
+$("#menuBtn").onclick = () => { const o = $("#links").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); };
+$$("#links a").forEach(a => a.onclick = () => { $("#links").classList.remove("open"); });
+addEventListener("scroll", () => { const h = document.documentElement; $("#nav").style.setProperty("--prog", (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%"); }, { passive: true });
+addEventListener("pointermove", e => { document.body.style.setProperty("--cx", e.clientX + "px"); document.body.style.setProperty("--cy", e.clientY + "px"); }, { passive: true });
+$("#yr").textContent = new Date().getFullYear();
+$$("[data-soon]").forEach(a => a.onclick = e => { e.preventDefault(); toast("Page coming soon."); });
+
+/* ═══════════ Download buttons: static placeholders for now ═══════════ */
+$$("[data-dl], [data-static]").forEach(a => a.addEventListener("click", e => e.preventDefault()));
+
+
+/* ═══════════ Hero 3D board (pure CSS 3D) ═══════════ */
+{
+  const tilt = $("#tilt"), st = initS();
+  "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6".split(" ").forEach(u => play(st, findU(st, u)));
+  let h = "";
+  for (let i = 8; i >= 1; i--) h += `<div class="slab" style="transform:translateZ(${-i * 2.4}px)"></div>`;
+  h += '<div class="floor"></div><div class="bd">';
+  const hl = [st.last.from, st.last.to].map(sqName);
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) h += `<i class="${(r + c) % 2 ? "d" : "l"}${hl.includes(sqName([r, c])) ? " hl" : ""}"></i>`;
+  h += '</div><div class="pcs">';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = st.board[r][c]; if (!p) continue;
+    h += `<div class="pc" style="left:${c * 12.5}%;top:${r * 12.5}%"><div class="ps" data-code="${p}">${pieceSVG(p, "0 8 100 90")}</div></div>`;
+  }
+  tilt.innerHTML = h + "</div>";
+  let tx = 52, tz = -30, gx = 0, gy = 0, px = 0, py = 0;
+  const stage = $("#stage");
+  addEventListener("pointermove", e => { const r = stage.getBoundingClientRect(); px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2))); py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2))); }, { passive: true });
+  let t0 = performance.now(), vis = true;
+  new IntersectionObserver(es => vis = es[0].isIntersecting).observe(stage);
+  (function loop(t) {
+    if (vis) {
+      const idle = RM ? 0 : Math.sin((t - t0) / 3200) * 9;
+      gx += (px * 16 - gx) * .06; gy += (py * 8 - gy) * .06;
+      tilt.style.setProperty("--bx", (tx - gy) + "deg"); tilt.style.setProperty("--bz", (tz + idle + gx) + "deg");
+    }
+    requestAnimationFrame(loop);
+  })(t0);
+}
+
+/* ═══════════ Playable demo ═══════════ */
+const D = { s: initS(), stack: [], rat: [], sel: null, moves: [], flip: false, busy: false, level: "medium" };
+function renderDemo(anim) {
+  const el = $("#demo"), s = D.s, chk = inChk(s, s.turn) ? findK(s.board, s.turn) : null; let h = "";
+  for (let vr = 0; vr < 8; vr++) for (let vc = 0; vc < 8; vc++) {
+    const r = D.flip ? 7 - vr : vr, c = D.flip ? 7 - vc : vc, p = s.board[r][c];
+    const cl = ["sqr", (r + c) % 2 ? "d" : "l"];
+    if (s.last && ((s.last.from[0] === r && s.last.from[1] === c) || (s.last.to[0] === r && s.last.to[1] === c))) cl.push("last");
+    if (D.sel && D.sel[0] === r && D.sel[1] === c) cl.push("sel");
+    if (D.moves.some(m => m.to[0] === r && m.to[1] === c)) { cl.push("mv"); if (p) cl.push("cap"); }
+    if (chk && chk[0] === r && chk[1] === c) cl.push("chk");
+    h += `<button type="button" class="${cl.join(" ")}" data-r="${r}" data-c="${c}" aria-label="${sqName([r, c])}${p ? " " + p : ""}">${p ? pieceSVG(p) : ""}${vc === 0 ? `<span class="co r">${8 - r}</span>` : ""}${vr === 7 ? `<span class="co f">${FILES[c]}</span>` : ""}</button>`;
+  }
+  el.innerHTML = h;
+  if (anim && s.last && !RM) {
+    const to = el.querySelector(`[data-r="${s.last.to[0]}"][data-c="${s.last.to[1]}"]`), from = el.querySelector(`[data-r="${s.last.from[0]}"][data-c="${s.last.from[1]}"]`), pv = to && to.querySelector(".pv");
+    if (pv && from) { const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); pv.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)`, zIndex: 9 }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.25,.7,.25,1)" }); to.style.zIndex = 5; setTimeout(() => to.style.zIndex = "", 400); }
+  }
+  panels();
+}
+function panels() {
+  const s = D.s, sc = evalS(s), cl = Math.max(-8, Math.min(8, sc));
+  $("#evB").style.width = (50 + cl * 4.1) + "%"; $("#evN").textContent = (sc >= 0 ? "+" : "") + sc.toFixed(1);
+  $("#evT").textContent = Math.abs(sc) < .45 ? "Balanced position" : sc > 0 ? "White has the edge" : "Black has the edge";
+  $("#plyN").textContent = s.hist.length;
+  // Radar
+  const found = ARCH.map(a => ({ a, ok: s.hist.every((m, i) => m === a.u[i]) && s.hist.length <= a.u.length, n: s.hist.length })).filter(x => x.ok).sort((x, y) => x.a.u.length - y.a.u.length).slice(0, 5);
+  $("#radar").innerHTML = !s.hist.length ? '<div class="empty">Make your first move and the available strategies will appear here.</div>' : found.length ? found.map(({ a }) => { const done = s.hist.length >= a.u.length; return `<div class="st"><div class="r"><b>${esc(a.name)}</b><span>${done ? "Line reached" : "Available · " + s.hist.length + "/" + a.u.length}</span></div><div class="m">${esc(a.moves)}</div><div class="prog"><i style="width:${Math.round(s.hist.length / a.u.length * 100)}%"></i></div></div>`; }).join("") : '<div class="empty">Off book: no archived line matches this path. You’re in new territory.</div>';
+  // Move list
+  const rows = []; for (let i = 0; i < s.hist.length; i += 2) rows.push(`<div class="mvr"><span>${i / 2 + 1}.</span>${[0, 1].map(k => { const u = s.hist[i + k]; if (!u) return "<b></b>"; const q = D.rat[i + k]; return `<b class="q-${q}">${u.slice(0, 2)}–${u.slice(2, 4)}${u.length > 4 ? "=Q" : ""} <i>${q || ""}</i></b>`; }).join("")}</div>`);
+  const ml = $("#mlist"); ml.innerHTML = rows.join("") || '<div class="empty">Moves appear here with a quality rating.</div>'; ml.scrollTop = ml.scrollHeight;
+}
+function msg(t) { $("#dMsg").textContent = t; }
+function commit(m, user) {
+  const s = D.s, mover = s.turn, before = evalS(s); D.stack.push({ s: cloneS(s), rat: D.rat.slice() });
+  tick(!!s.board[m.to[0]][m.to[1]] || m.ep); play(s, m); const d = (evalS(s) - before) * (mover === "w" ? 1 : -1);
+  D.rat.push(d >= .55 ? "Strong" : d >= -.15 ? "Good" : d >= -.7 ? "Inaccuracy" : d >= -1.7 ? "Mistake" : "Blunder");
+  D.sel = null; D.moves = []; renderDemo(true);
+  const o = over(s);
+  if (o) { msg(o === "mate" ? (mover === "w" ? "Checkmate. You win. Well played." : "Checkmate. The bot wins this one.") : "Draw."); D.busy = true; return; }
+  msg(inChk(s, s.turn) ? (s.turn === "w" ? "You’re in check." : "Check!") : s.turn === "w" ? "Your move, White." : "Bot is thinking…");
+  if (s.turn === "b") { D.busy = true; setTimeout(() => { const bm = botMove(D.s, D.level); if (bm) commit(bm, false); D.busy = false; }, 450); }
+}
+$("#demo").addEventListener("click", e => {
+  const b = e.target.closest(".sqr"); if (!b || D.busy || D.s.turn !== "w" || over(D.s)) return;
+  const r = +b.dataset.r, c = +b.dataset.c, p = D.s.board[r][c];
+  const mv = D.moves.find(m => m.to[0] === r && m.to[1] === c);
+  if (mv) return commit(mv, true);
+  if (p && p[0] === "w") { D.sel = [r, c]; D.moves = legal(D.s).filter(m => m.from[0] === r && m.from[1] === c); } else { D.sel = null; D.moves = []; }
+  renderDemo(false);
+});
+function newDemo() { D.s = initS(); D.stack = []; D.rat = []; D.sel = null; D.moves = []; D.busy = false; msg("Your move, White."); renderDemo(false); }
+$("#dNew").onclick = newDemo;
+$("#dUndo").onclick = () => { if (D.busy) return; let st; const n = D.s.turn === "w" ? 2 : 1; for (let i = 0; i < n && D.stack.length; i++) st = D.stack.pop(); if (st) { D.s = st.s; D.rat = st.rat; D.sel = null; D.moves = []; msg("Your move, White."); renderDemo(false); } };
+$("#dFlip").onclick = () => { D.flip = !D.flip; renderDemo(false); };
+$("#d3d").onclick = e => { const on = $("#demo").classList.toggle("t3d"); e.currentTarget.setAttribute("aria-pressed", on); };
+$("#dLevel").onchange = e => { D.level = e.target.value; toast("Bot level: " + e.target.value); };
+function loadLine(a) {
+  newDemo(); D.busy = true; $("#play").scrollIntoView({ behavior: "smooth", block: "start" });
+  msg("Loading " + a.name + "…"); let i = 0;
+  const step = () => {
+    if (i >= a.u.length) { D.busy = false; msg(D.s.turn === "w" ? `${a.name} loaded. Your move: take it from here.` : "Line loaded. Bot to move…"); renderDemo(false); if (D.s.turn === "b" && !over(D.s)) { D.busy = true; setTimeout(() => { const bm = botMove(D.s, D.level); if (bm) { commit(bm, false); } D.busy = false; }, 500); } return; }
+    const m = findU(D.s, a.u[i++]); if (!m) { D.busy = false; return; }
+    const mover = D.s.turn; D.stack.push({ s: cloneS(D.s), rat: D.rat.slice() }); play(D.s, m); D.rat.push("Good"); renderDemo(true); setTimeout(step, RM ? 20 : 520);
+  };
+  setTimeout(step, 500);
+}
+newDemo();
+
+/* ═══════════ Marquee ═══════════ */
+{ const names = ARCH.map(a => a.name).concat(["Najdorf", "Dragon", "Nimzo-Indian", "Catalan", "English Opening", "Grünfeld", "Slav", "Benko Gambit", "Danish Gambit", "Trompowsky"]);
+  $("#marq").innerHTML = [...names, ...names].map(n => `<span>${esc(n)}</span>`).join(""); }
+
+/* ═══════════ Archive UI ═══════════ */
+{
+  const cats = ["All", ...new Set(ARCH.map(a => a.cat))]; let cur = "All";
+  const chips = $("#archChips"), grid = $("#archGrid");
+  chips.innerHTML = cats.map(c => `<button type="button" aria-pressed="${c === "All"}" data-c="${c}">${c}</button>`).join("");
+  let page = 0;
+  const per = () => innerWidth >= 1000 ? 9 : innerWidth >= 620 ? 6 : 4;
+  const list = () => ARCH.filter(a => cur === "All" || a.cat === cur);
+  const draw = () => {
+    const L = list(), n = per(), pages = Math.max(1, Math.ceil(L.length / n));
+    page = Math.min(page, pages - 1);
+    grid.innerHTML = L.slice(page * n, page * n + n).map(a => `<article class="card ac"><div class="row"><span class="cat">${esc(a.cat)}</span><span class="cat" style="color:var(--mut)">${a.u.length} PLY</span></div><h3>${esc(a.name)}</h3><div class="src d">${esc(a.d)}</div><div class="ln">${esc(a.moves)}</div><div class="src s" style="font-size:10px">${esc(a.src)}</div><button class="btn btn-sm" data-id="${a.id}">Load on the board</button></article>`).join("");
+    const pg = $("#archPager");
+    pg.style.display = pages > 1 ? "flex" : "none";
+    pg.innerHTML = `<button type="button" class="btn btn-sm" data-go="-1" ${page === 0 ? "disabled" : ""} aria-label="Previous page">&larr; Prev</button><span class="dots">${Array.from({ length: pages }, (_, i) => `<button type="button" data-p="${i}" aria-label="Page ${i + 1}" ${i === page ? 'aria-current="true"' : ""}></button>`).join("")}</span><span class="cnt">${page + 1} / ${pages}</span><button type="button" class="btn btn-sm" data-go="1" ${page === pages - 1 ? "disabled" : ""} aria-label="Next page">Next &rarr;</button>`;
+  };
+  $("#archPager").onclick = e => { const b = e.target.closest("button"); if (!b) return; page = b.dataset.go ? page + +b.dataset.go : +b.dataset.p; draw(); };
+  let sx = null; grid.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+  grid.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { page += dx < 0 ? 1 : -1; page = Math.max(0, page); draw(); } });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+  chips.onclick = e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.c; page = 0; $$("button", chips).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
+  grid.onclick = e => { const b = e.target.closest("button[data-id]"); if (b) loadLine(ARCH.find(a => a.id === b.dataset.id)); };
+  window._drawArch = draw;
+}
+
+/* ═══════════ Features / audience / advisers / leaderboard ═══════════ */
+const IC = {
+  book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20M8 8h8"/>',
+  pen: '<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>',
+  wifi: '<path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a8.5 8.5 0 0 1 11 0M10 16.5a3.2 3.2 0 0 1 4 0M12 20h.01"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  radar: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l6-6"/>',
+  rec: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+  net: '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="m10.7 6.8-4.4 9.4m7-9.4 4.4 9.4M7.3 18h9.4"/>',
+  ai: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  rank: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const FEATS = [
+  ["book", "Strategy archive", "Solar Gambit, Sicilian, King’s Gambit and dozens more, each with its source and full move line.", "live"],
+  ["pen", "Create your own", "Write a line in standard notation, validate it, save it, and export it as a portable strategy file.", "live"],
+  ["wifi", "Fully offline", "No account, no server. Local games, bots and your whole archive work on a plane.", "live"],
+  ["cpu", "Bots by difficulty", "Easy to Hard offline opponents. Point a bot at one of your saved lines and it follows it while the moves hold.", "live"],
+  ["radar", "Live opening radar", "See which strategies are still available as you play, plus a quality rating for every move.", "live"],
+  ["rec", "Records &amp; replay", "Every match is autosaved with players and opening. Export it, load it, step through it ply by ply.", "live"],
+  ["net", "Same-network &amp; online", "Challenge another computer or a phone browser on your Wi-Fi, or send a private invite link over the internet.", "live"],
+  ["ai", "Play AI models", "Connect local and flagship models to play you, or set two models against each other and watch.", "soon"],
+  ["code", "Strategies → algorithms", "Turn a saved line into a runnable algorithm, then let AI hunt for loopholes in it.", "soon"],
+  ["rank", "The ranking", "A shared ladder that rates your custom strategy against humans, algorithms and AI models.", "soon"]
+];
+$("#featGrid").innerHTML = FEATS.map((f, i) => `<article class="fi rv" style="--d:${(i % 2) * .06}s"><div><h3>${f[1]}</h3><p>${f[2]}</p></div><span class="tag ${f[3]}">${f[3] === "live" ? "Built" : "Next"}</span></article>`).join("");
+const AUD = [["Chess teachers", "Shared archives, annotated lines and replayable matches for the classroom."], ["New learners", "Move ratings and an adviser that explain what just happened, in plain words."], ["Live streamers", "A striking board, advisers with personality and clocks built for broadcast."], ["Strategy builders", "Create, test and refine your personal repertoire against bots and models."], ["Benchmark seekers", "A ranking where real players and AI models face the same strategies."]];
+$("#audGrid").innerHTML = AUD.map((a, i) => `<article class="card rv" style="--d:${i * .07}s"><h3>${a[0]}</h3><p>${a[1]}</p></article>`).join("");
+const ADV = [["ayanokoji", "Kiyotaka Ayanokoji", "Quiet tactician", "kiyotaka-ayanokoji.png"], ["suzune", "Suzune Horikita", "Disciplined strategist", "suzune-horikita.png"], ["arisu", "Arisu Sakayanagi", "Elegant challenger", "arisu-sakayanagi.png"], ["ryuen", "Kakeru Ryuen", "Aggressive provocateur", "kakeru-ryuen.png"], ["honami", "Honami Ichinose", "Warm team strategist", "honami-ichinose.png"], ["kikyo", "Kikyo Kushida", "Social tactician", "kikyo-kushida.png"]];
+$("#advGrid").innerHTML = ADV.map((a, i) => `<article class="card av rv" style="--d:${i * .06}s"><div class="im">${a[1].split(" ").map(x => x[0]).join("")}<img src="assets/characters/${a[3]}" alt="" loading="lazy" onerror="this.remove()"></div><div class="tx"><b>${esc(a[1])}</b><span>${esc(a[2])}</span></div></article>`).join("");
+const LB = [
+  ["Sample · Algorithm 01", "Gambit-Storm v3", "al", 2410], ["Sample · Model A", "Flagship AI · adaptive", "ai", 2385], ["Sample · Player", "KnightShift", "hu", 2310],
+  ["Sample · Model B", "Local model · 8B", "ai", 2190], ["Sample · Algorithm 02", "London-Wall", "al", 2144], ["Sample · Player", "QuietFile", "hu", 2088], ["Sample · Player", "RookRoller", "hu", 1962], ["Sample · Algorithm 03", "Caro-Counter", "al", 1901]
+];
+{
+  const lb = $("#lb"), chips = $("#lbChips"), T = { all: "All", hu: "Humans", al: "Algorithms", ai: "AI models" };
+  chips.innerHTML = Object.entries(T).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${k === "all"}">${v}</button>`).join("");
+  const TN = { hu: "Human", al: "Algorithm", ai: "AI model" };
+  lb.innerHTML = `<div class="lbr head"><span>#</span><span>Name</span><span>Type</span><span>Strength</span><span style="text-align:right">Rating</span></div>` + LB.map((r, i) => `<div class="lbr" data-t="${r[2]}"><span class="n">${i + 1}</span><span class="nm"><b>${esc(r[1])}</b><small>${esc(r[0])}</small></span><span class="ty ${r[2]}">${TN[r[2]]}</span><span class="rb"><i data-w="${(r[3] - 1700) / 7.5}"></i></span><span class="sc">${r[3]}</span></div>`).join("");
+  chips.onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("button", chips).forEach(x => x.setAttribute("aria-pressed", x === b)); let n = 0; $$(".lbr:not(.head)", lb).forEach(r => { const show = b.dataset.k === "all" || r.dataset.t === b.dataset.k; r.classList.toggle("hide", !show); if (show) r.querySelector(".n").textContent = ++n; }); };
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { $$(".rb i", lb).forEach((i, k) => setTimeout(() => i.style.width = i.dataset.w + "%", k * 90)); o.disconnect(); } }), { threshold: .3 }).observe(lb);
+}
+
+/* ═══════════ Card tilt, reveal, counters ═══════════ */
+function tiltAll() {}
+window._drawArch();
+const rvObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rvObs.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+$$(".rv").forEach(el => rvObs.observe(el));
+const cObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cObs.unobserve(e.target);
+  const el = e.target, to = +el.dataset.count, suf = el.dataset.suf || "", t0 = performance.now();
+  (function f(t) { const p = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - p, 3))); el.textContent = v + suf; if (p < 1) requestAnimationFrame(f); })(t0);
+}), { threshold: .6 });
+$$("[data-count]").forEach(el => cObs.observe(el));
+
+/* ═══════════ Piece design switcher ═══════════ */
+{
+  const sel = $("#dSet"); sel.value = PSET;
+  sel.onchange = () => {
+    PSET = sel.value; try { localStorage.setItem("wr.pieces", PSET); } catch (_) {}
+    $$(".ps").forEach(el => el.innerHTML = pieceSVG(el.dataset.code, "0 8 100 90"));
+    renderDemo(false);
+  };
+}
+
+/* ═══════════ Move sound ═══════════ */
+let SND = true, AC;
+function tick(capture) {
+  if (!SND) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = "triangle"; o.frequency.value = capture ? 180 : 250;
+    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .1);
+  } catch (_) {}
+}
+$("#dSound").onclick = e => { SND = !SND; e.currentTarget.setAttribute("aria-pressed", SND); e.currentTarget.textContent = "Sound: " + (SND ? "on" : "off"); };
+
+/* ═══════════ Background characters + 3D pieces ═══════════
+   Save each image as assets/background/<name>.png (.webp / .jpg also work).
+   The page also looks in assets/characters/ for the same name, so images you already placed there will show too.
+   Every character gets a 3D chess piece beside it. Edit this list to change names, pieces or colours. */
+const BG = [
+  { n: "kiyotaka-ayanokoji", piece: "K", scheme: "ivory" },
+  { n: "suzune-horikita",    piece: "Q", scheme: "wine"  },
+  { n: "arisu-sakayanagi",   piece: "B", scheme: "ivory" },
+  { n: "kohei-katsuragi",    piece: "R", scheme: "wine"  },
+  { n: "honami-ichinose",    piece: "N", scheme: "ivory" },
+  { n: "ryuji-kanzaki",      piece: "P", scheme: "wine"  },
+  { n: "kakeru-ryuen",       piece: "K", scheme: "dark"  },
+  { n: "mio-ibuki",          piece: "N", scheme: "dark"  }
+];
+const SCH = {
+  ivory: ["#7d7152", "#e9dfc6", "#fffdf6", "#eadfc4", "#b3a37c", "#5f5339"],
+  wine:  ["#2a0b11", "#8a2f3a", "#d4646f", "#a43e47", "#63202b", "#1e070c"],
+  dark:  ["#05080a", "#37423f", "#6d7c77", "#2b3532", "#141a18", "#050707"]
+};
+function piece3D(type, scheme, id) {
+  const c = SCH[scheme], F = `url(#cy${id})`, FK = `url(#ck${id})`, G = `url(#gd${id})`, B = `url(#bl${id})`;
+  const stops = c.map((col, i) => `<stop offset="${[0, .16, .3, .5, .78, 1][i]}" stop-color="${col}"/>`).join("");
+  const low = "C 26 225 36 250 50 268 L 62 270 L 62 286 C 80 296 96 314 98 336 Q 98 348 84 348 L -84 348 Q -98 348 -98 336 C -96 314 -80 296 -62 286 L -62 270 L -50 268 C -36 250 -26 225 -28 190";
+  const rings = `<path d="M-62 272 Q0 284 62 272 M-96 338 Q0 352 96 338" fill="none" stroke="#e0c28c" stroke-width="3" opacity=".8"/>`;
+  let art = "";
+  if (type === "P") art = `<circle cx="0" cy="98" r="58" fill="${F}"/><path d="M -68 172 Q -68 162 -58 162 L 58 162 Q 68 162 68 172 Q 68 182 58 182 L -58 182 Q -68 182 -68 172 Z" fill="${F}"/><path d="M -32 188 C -32 238 -46 292 -68 330 L 68 330 C 46 292 32 238 32 188 Z" fill="${F}"/><path d="M -84 346 Q -84 338 -76 338 L 76 338 Q 84 338 84 346 L 84 352 Q 84 358 76 358 L -76 358 Q -84 358 -84 352 Z" fill="${F}"/><path d="M -114 408 C -114 384 -98 366 -78 366 L 78 366 C 98 366 114 384 114 408 Q 114 414 106 414 L -106 414 Q -114 414 -114 408 Z" fill="${F}"/><path d="M-96 372 Q0 386 96 372" fill="none" stroke="#e0c28c" stroke-width="3" opacity=".8"/>`;
+  else if (type === "Q") art = `<path d="M -74 36 L -55 66 L -37 22 L -18 66 L 0 14 L 18 66 L 37 22 L 55 66 L 74 36 L 62 92 C 50 120 34 150 28 190 ${low} C -34 150 -50 120 -62 92 Z" fill="${F}"/>${[[0, 2, 17], [-74, 30, 12], [-37, 16, 12], [37, 16, 12], [74, 30, 12]].map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="${B}"/>`).join("")}${rings}<path d="M-60 98 Q0 112 60 98" fill="none" stroke="#e0c28c" stroke-width="3" opacity=".8"/>`;
+  else if (type === "K") art = `<path d="M -44 70 C -44 40 -22 28 0 28 C 22 28 44 40 44 70 L 62 92 C 50 120 34 150 28 190 ${low} C -34 150 -50 120 -62 92 Z" fill="${F}"/><path d="M -9 -46 H 9 V -22 H 30 V -5 H 9 V 30 H -9 V -5 H -30 V -22 H -9 Z" fill="${G}"/>${rings}<path d="M-58 96 Q0 110 58 96" fill="none" stroke="#e0c28c" stroke-width="3" opacity=".8"/>`;
+  else if (type === "B") art = `<path d="M 0 18 C 34 52 46 100 28 132 L 60 150 C 56 160 46 166 34 168 L 28 190 ${low} L -34 168 C -46 166 -56 160 -60 150 L -28 132 C -46 100 -34 52 0 18 Z" fill="${F}"/><circle cx="0" cy="8" r="12" fill="${B}"/><path d="M 8 48 L -14 98" stroke="#0b0b0b" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>${rings}`;
+  else if (type === "R") art = `<path d="M -62 40 h24 v22 h20 v-22 h36 v22 h20 v-22 h24 v72 L 54 150 C 46 190 46 230 50 268 L 62 270 L 62 286 C 80 296 96 314 98 336 Q 98 348 84 348 L -84 348 Q -98 348 -98 336 C -96 314 -80 296 -62 286 L -62 270 L -50 268 C -46 230 -46 190 -54 150 L -62 112 Z" fill="${F}"/>${rings}<path d="M-62 112 Q0 126 62 112" fill="none" stroke="#e0c28c" stroke-width="3" opacity=".8"/>`;
+  else art = `<g transform="translate(-180,4) scale(3.6)"><path d="M18 82 H82 Q86 82 86 87 V93 Q86 96 82 96 H18 Q14 96 14 93 V87 Q14 82 18 82 Z" fill="${FK}"/><path d="M26 82 C28 70 38 66 40 56 C36 54 30 54 25 57 L14 55 C10 53 10 48 14 44 L30 28 C33 20 40 14 50 12 L52 6 L58 12 C72 18 80 36 78 54 C77 66 74 74 74 82 Z" fill="${FK}"/><path d="M58 12 C70 20 74 36 70 52 M52 18 C62 26 64 40 60 54" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"/><path d="M18 83 H82" stroke="#e0c28c" stroke-width="1.2"/><circle cx="31" cy="38" r="2.2" fill="#e0c28c"/></g>`;
+  return `<svg viewBox="-120 -60 240 480" aria-hidden="true"><defs>
+<linearGradient id="cy${id}" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="110" y2="0">${stops}</linearGradient>
+<linearGradient id="ck${id}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>
+<linearGradient id="gd${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#c6a46b"/><stop offset="1" stop-color="#6e5428"/></linearGradient>
+<radialGradient id="bl${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#e3bf78"/><stop offset="1" stop-color="#7d5a22"/></radialGradient>
+<filter id="bv${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b"/><feSpecularLighting in="b" surfaceScale="6" specularConstant="1" specularExponent="26" lighting-color="#fff" result="s"><fePointLight x="-150" y="-100" z="260"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="sc"/><feComposite in="SourceGraphic" in2="sc" operator="arithmetic" k1="0" k2="1" k3=".45" k4="0"/></filter>
+</defs><g filter="url(#bv${id})">${art}</g></svg>`;
+}
+{
+  const box = $("#bgart"), SRC = n => [`assets/background/${n}.png`, `assets/background/${n}.webp`, `assets/background/${n}.jpg`, `assets/characters/${n}.png`];
+  const items = BG.map((o, idx) => {
+    const wrap = document.createElement("div"); wrap.className = "bgi noimg";
+    const pc = document.createElement("div"); pc.className = "p"; pc.innerHTML = piece3D(o.piece, o.scheme, idx);
+    wrap.appendChild(pc); box.appendChild(wrap);
+    const list = SRC(o.n); let k = 0; const im = new Image(); im.alt = ""; im.decoding = "async";
+    im.onload = () => { wrap.classList.remove("noimg"); wrap.insertBefore(im, pc); lay(); };
+    im.onerror = () => { if (++k < list.length) im.src = list[k]; };
+    im.src = list[0];
+    return { wrap, im, rx: Math.random(), ry: Math.random(), flip: Math.random() < .5, tilt: (Math.random() - .5) * 8 };
+  });
+  function lay() {
+    const W = innerWidth, H = document.body.offsetHeight, sz = Math.min(420, Math.max(150, W * .22));
+    box.style.height = H + "px";
+    const seg = H / items.length;
+    items.forEach((o, i) => {
+      const w = sz * (.85 + o.ry * .3);
+      o.wrap.style.width = w + "px";
+      o.wrap.style.left = (o.rx * (W - w)) + "px";
+      o.wrap.style.top = (i * seg + o.ry * Math.max(0, seg - w * 1.5)) + "px";
+      o.wrap.style.transform = `rotate(${o.tilt}deg)`;
+      o.im.style.transform = o.flip ? "scaleX(-1)" : "";
+    });
+  }
+  new ResizeObserver(lay).observe(document.body); addEventListener("load", lay); lay();
+}
+</script>
+</body>
+</html>
